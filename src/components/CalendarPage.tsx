@@ -23,9 +23,9 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
   const [selectedTime, setSelectedTime] = useState<string>('');
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  // Horários disponíveis
+  // Horários disponíveis com intervalos de 1h30
   const availableTimes = [
-    '09:00', '10:30', '12:00', '14:00', '15:30', '17:00', '18:30'
+    '09:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00'
   ];
 
   // Gerar dias do mês
@@ -39,12 +39,14 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
     
     const days = [];
     const currentDate = new Date(startDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     
     for (let i = 0; i < 42; i++) {
       const day = new Date(currentDate);
       const isCurrentMonth = day.getMonth() === month;
       const isToday = day.toDateString() === new Date().toDateString();
-      const isPast = day < new Date().setHours(0, 0, 0, 0);
+      const isPast = day < today;
       
       days.push({
         date: day,
@@ -88,49 +90,49 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white overflow-x-hidden">
       <Navigation currentStep={3} onBack={onBack} />
       
       <div className="pt-20 pb-12 px-4">
         <div className="container mx-auto max-w-4xl">
           {/* Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-green-800 mb-4">
+            <h1 className="text-2xl md:text-4xl font-bold text-green-800 mb-4">
               Escolha Data e Horário
             </h1>
-            <div className="bg-white rounded-xl p-4 shadow-lg inline-block">
-              <h2 className="text-lg font-semibold text-green-700">
+            <div className="bg-white rounded-xl p-4 shadow-lg inline-block max-w-full">
+              <h2 className="text-base md:text-lg font-semibold text-green-700">
                 {service.name}
               </h2>
-              <p className="text-green-600">
+              <p className="text-sm md:text-base text-green-600">
                 R$ {service.price} • {service.duration}
               </p>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
             {/* Calendar */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-4 md:p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-green-800 flex items-center gap-2">
-                  <Calendar size={24} />
-                  Selecione o Dia
+                <h3 className="text-lg md:text-xl font-bold text-green-800 flex items-center gap-2">
+                  <Calendar size={20} className="md:w-6 md:h-6" />
+                  <span className="text-sm md:text-base">Selecione o Dia</span>
                 </h3>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 md:gap-2">
                   <button
                     onClick={prevMonth}
-                    className="p-2 hover:bg-green-50 rounded-lg transition-colors"
+                    className="p-1 md:p-2 hover:bg-green-50 rounded-lg transition-colors"
                   >
-                    <ChevronLeft size={20} className="text-green-600" />
+                    <ChevronLeft size={16} className="md:w-5 md:h-5 text-green-600" />
                   </button>
-                  <span className="text-lg font-semibold text-green-700 min-w-[140px] text-center">
+                  <span className="text-sm md:text-lg font-semibold text-green-700 min-w-[100px] md:min-w-[140px] text-center">
                     {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
                   </span>
                   <button
                     onClick={nextMonth}
-                    className="p-2 hover:bg-green-50 rounded-lg transition-colors"
+                    className="p-1 md:p-2 hover:bg-green-50 rounded-lg transition-colors"
                   >
-                    <ChevronRight size={20} className="text-green-600" />
+                    <ChevronRight size={16} className="md:w-5 md:h-5 text-green-600" />
                   </button>
                 </div>
               </div>
@@ -138,7 +140,7 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
               {/* Calendar Grid */}
               <div className="grid grid-cols-7 gap-1 mb-4">
                 {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
-                  <div key={day} className="text-center text-sm font-semibold text-green-600 p-2">
+                  <div key={day} className="text-center text-xs md:text-sm font-semibold text-green-600 p-1 md:p-2">
                     {day}
                   </div>
                 ))}
@@ -147,7 +149,7 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
                     key={index}
                     onClick={() => day.isAvailable ? handleDateSelect(day.dateString) : null}
                     disabled={!day.isAvailable}
-                    className={`p-2 text-sm rounded-lg transition-all duration-200 ${
+                    className={`p-1 md:p-2 text-xs md:text-sm rounded-lg transition-all duration-200 ${
                       !day.isCurrentMonth
                         ? 'text-gray-300'
                         : day.isPast
@@ -168,19 +170,19 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
             </div>
 
             {/* Time Slots */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
-              <h3 className="text-xl font-bold text-green-800 mb-6 flex items-center gap-2">
-                <Clock size={24} />
-                Horários Disponíveis
+            <div className="bg-white rounded-xl shadow-lg p-4 md:p-6">
+              <h3 className="text-lg md:text-xl font-bold text-green-800 mb-6 flex items-center gap-2">
+                <Clock size={20} className="md:w-6 md:h-6" />
+                <span className="text-sm md:text-base">Horários Disponíveis</span>
               </h3>
               
               {selectedDate ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-3">
                   {availableTimes.map((time) => (
                     <button
                       key={time}
                       onClick={() => setSelectedTime(time)}
-                      className={`p-3 rounded-lg text-center font-medium transition-all duration-200 ${
+                      className={`p-2 md:p-3 rounded-lg text-center font-medium text-sm md:text-base transition-all duration-200 ${
                         selectedTime === time
                           ? 'bg-green-500 text-white shadow-lg'
                           : 'bg-green-50 text-green-700 hover:bg-green-100'
@@ -192,8 +194,8 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Clock size={48} className="text-green-300 mx-auto mb-4" />
-                  <p className="text-green-600">
+                  <Clock size={32} className="md:w-12 md:h-12 text-green-300 mx-auto mb-4" />
+                  <p className="text-green-600 text-sm md:text-base">
                     Primeiro selecione uma data no calendário
                   </p>
                 </div>
@@ -203,13 +205,13 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
 
           {/* Confirm Button */}
           {selectedDate && selectedTime && (
-            <div className="mt-8 text-center">
-              <div className="bg-white rounded-xl shadow-lg p-6 mb-6 max-w-md mx-auto">
-                <h4 className="font-bold text-green-800 mb-2">Resumo do Agendamento</h4>
-                <p className="text-green-600">
+            <div className="mt-6 md:mt-8 text-center">
+              <div className="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6 max-w-md mx-auto">
+                <h4 className="font-bold text-green-800 mb-2 text-sm md:text-base">Resumo do Agendamento</h4>
+                <p className="text-green-600 text-sm md:text-base">
                   {service.name} • {service.duration}
                 </p>
-                <p className="text-green-700 font-semibold">
+                <p className="text-green-700 font-semibold text-sm md:text-base">
                   {new Date(selectedDate).toLocaleDateString('pt-BR', {
                     weekday: 'long',
                     year: 'numeric', 
@@ -217,14 +219,14 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
                     day: 'numeric'
                   })} às {selectedTime}
                 </p>
-                <p className="text-xl font-bold text-green-800 mt-2">
+                <p className="text-lg md:text-xl font-bold text-green-800 mt-2">
                   R$ {service.price}
                 </p>
               </div>
               
               <button
                 onClick={handleConfirm}
-                className="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                className="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-xl text-base md:text-lg font-bold hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-lg w-full md:w-auto"
               >
                 Continuar para Finalizar
               </button>
