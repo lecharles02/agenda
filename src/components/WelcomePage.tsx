@@ -1,78 +1,88 @@
 
 import React from 'react';
-import { Sparkles, Heart, Clock } from 'lucide-react';
+import { Sparkles, Calendar, Heart, Settings } from 'lucide-react';
 
 interface WelcomePageProps {
   onNext: () => void;
+  onAdminClick: () => void;
 }
 
-const WelcomePage = ({ onNext }: WelcomePageProps) => {
+const WelcomePage = ({ onNext, onAdminClick }: WelcomePageProps) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-amber-50 flex items-center justify-center p-4">
-      <div className="max-w-4xl mx-auto text-center">
-        {/* Hero Image */}
-        <div className="relative mb-8">
-          <div className="w-80 h-80 mx-auto rounded-full bg-gradient-to-br from-green-200 to-green-300 flex items-center justify-center shadow-2xl">
-            <img
-              src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-              alt="Profissional de massagem"
-              className="w-72 h-72 rounded-full object-cover shadow-lg"
-            />
-          </div>
-          <div className="absolute -top-4 -right-4 w-16 h-16 bg-gradient-to-br from-amber-300 to-amber-400 rounded-full flex items-center justify-center animate-pulse">
-            <Sparkles size={24} className="text-white" />
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex items-center justify-center px-4">
+      <div className="max-w-md w-full">
+        {/* Admin Button - Posicionado no canto superior direito */}
+        <div className="fixed top-4 right-4 z-10">
+          <button
+            onClick={onAdminClick}
+            className="p-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+            title="Área Administrativa"
+          >
+            <Settings size={20} className="text-gray-600" />
+          </button>
         </div>
 
-        {/* Welcome Text */}
-        <div className="space-y-6 mb-12">
-          <h1 className="text-4xl md:text-6xl font-bold text-green-800 leading-tight">
-            Seja bem-vindo ao seu
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-amber-600">
-              momento de cuidado
-            </span>
-          </h1>
-          
-          <p className="text-xl md:text-2xl text-green-700 max-w-2xl mx-auto leading-relaxed">
-            Agende agora sua experiência de bem-estar e equilíbrio. 
-            Transforme sua rotina em momentos de puro relaxamento.
-          </p>
+        {/* Content */}
+        <div className="text-center space-y-8">
+          {/* Logo/Header */}
+          <div className="space-y-4">
+            <div className="mx-auto w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+              <Heart className="text-white" size={32} />
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-green-800">
+              Ana Carolina
+            </h1>
+            <p className="text-green-600 text-lg">
+              Massoterapia & Bem-Estar
+            </p>
+          </div>
+
+          {/* Welcome Message */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-center gap-2 text-amber-600">
+              <Sparkles size={20} />
+              <span className="font-medium">Bem-vinda ao seu momento de paz</span>
+              <Sparkles size={20} />
+            </div>
+            
+            <p className="text-green-700 leading-relaxed">
+              Desconecte-se do estresse do dia a dia e reconecte-se consigo mesma. 
+              Agende sua sessão e permita-se viver uma experiência única de 
+              relaxamento e renovação.
+            </p>
+          </div>
+
+          {/* Call to Action */}
+          <div className="space-y-6">
+            <button
+              onClick={onNext}
+              className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-4 px-6 rounded-xl text-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2"
+            >
+              <Calendar size={20} />
+              Agendar Minha Sessão
+            </button>
+            
+            <p className="text-sm text-green-600">
+              ✨ Processo rápido e fácil • Confirmação imediata via WhatsApp
+            </p>
+          </div>
+
+          {/* Benefits */}
+          <div className="grid grid-cols-3 gap-4 pt-4">
+            <div className="text-center">
+              <div className="text-2xl mb-1">🌿</div>
+              <p className="text-xs text-green-600">Ambiente<br />Relaxante</p>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl mb-1">⏰</div>
+              <p className="text-xs text-green-600">Horários<br />Flexíveis</p>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl mb-1">💆‍♀️</div>
+              <p className="text-xs text-green-600">Profissional<br />Qualificada</p>
+            </div>
+          </div>
         </div>
-
-        {/* Features */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12 max-w-2xl mx-auto">
-          <div className="flex flex-col items-center p-4 bg-white/50 rounded-xl backdrop-blur-sm">
-            <Heart className="w-8 h-8 text-green-600 mb-2" />
-            <h3 className="font-semibold text-green-800">Cuidado Personalizado</h3>
-            <p className="text-sm text-green-600 text-center">Cada sessão é única para você</p>
-          </div>
-          
-          <div className="flex flex-col items-center p-4 bg-white/50 rounded-xl backdrop-blur-sm">
-            <Sparkles className="w-8 h-8 text-amber-600 mb-2" />
-            <h3 className="font-semibold text-green-800">Técnicas Premium</h3>
-            <p className="text-sm text-green-600 text-center">Métodos especializados</p>
-          </div>
-          
-          <div className="flex flex-col items-center p-4 bg-white/50 rounded-xl backdrop-blur-sm">
-            <Clock className="w-8 h-8 text-green-600 mb-2" />
-            <h3 className="font-semibold text-green-800">Horários Flexíveis</h3>
-            <p className="text-sm text-green-600 text-center">Agende quando for melhor</p>
-          </div>
-        </div>
-
-        {/* CTA Button */}
-        <button
-          onClick={onNext}
-          className="group relative px-12 py-6 bg-gradient-to-r from-green-500 to-green-600 text-white text-xl font-bold rounded-full shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 hover:scale-105"
-        >
-          <span className="relative z-10">AGENDAR AGORA</span>
-          <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-700 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-          <div className="absolute -inset-1 bg-gradient-to-r from-green-400 to-amber-400 rounded-full blur opacity-30 group-hover:opacity-70 transition-opacity duration-300 animate-pulse"></div>
-        </button>
-
-        <p className="mt-6 text-green-600 text-sm">
-          ✨ Mais de 500 clientes satisfeitos • 100% profissional • Ambiente higienizado
-        </p>
       </div>
     </div>
   );

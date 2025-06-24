@@ -1,7 +1,8 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import Navigation from './Navigation';
+import { supabase } from "@/integrations/supabase/client";
 
 interface Service {
   id: string;
@@ -22,11 +23,33 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedTime, setSelectedTime] = useState<string>('');
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(false);
 
   // Horários disponíveis com intervalos de 1h30
   const availableTimes = [
     '09:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00'
   ];
+
+  // Carregar horários ocupados para uma data específica
+  const loadBookedSlots = async (date: string) => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('appointments')
+        .select('appointment_time')
+        .eq('appointment_date', date);
+
+      if (error) throw error;
+
+      const booked = new Set(data?.map(apt => apt.appointment_time) || []);
+      setBookedSlots(booked);
+    } catch (error) {
+      console.error('Erro ao carregar horários ocupados:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Gerar dias do mês
   const generateCalendarDays = () => {
@@ -81,6 +104,7 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
   const handleDateSelect = (dateString: string) => {
     setSelectedDate(dateString);
     setSelectedTime('');
+    loadBookedSlots(dateString);
   };
 
   const handleConfirm = () => {
@@ -177,21 +201,37 @@ const CalendarPage = ({ service, onNext, onBack }: CalendarPageProps) => {
               </h3>
               
               {selectedDate ? (
-                <div className="grid grid-cols-2 gap-2 md:gap-3">
-                  {availableTimes.map((time) => (
-                    <button
-                      key={time}
-                      onClick={() => setSelectedTime(time)}
-                      className={`p-2 md:p-3 rounded-lg text-center font-medium text-sm md:text-base transition-all duration-200 ${
-                        selectedTime === time
-                          ? 'bg-green-500 text-white shadow-lg'
-                          : 'bg-green-50 text-green-700 hover:bg-green-100'
-                      }`}
-                    >
-                      {time}
-                    </button>
-                  ))}
-                </div>
+                loading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+                    <p className="text-green-600 text-sm">Carregando horários...</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 md:gap-3">
+                    {availableTimes.map((time) => {
+                      const isBooked = bookedSlots.has(time);
+                      return (
+                        <button
+                          key={time}
+                          onClick={() => !isBooked ? setSelectedTime(time) : null}
+                          disabled={isBooked}
+                          className={`p-2 md:p-3 rounded-lg text-center font-medium text-sm md:text-base transition-all duration-200 ${
+                            isBooked
+                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                              : selectedTime === time
+                              ? 'bg-green-500 text-white shadow-lg'
+                              : 'bg-green-50 text-green-700 hover:bg-green-100'
+                          }`}
+                        >
+                          {time}
+                          {isBooked && (
+                            <span className="block text-xs text-gray-400 mt-1">Ocupado</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )
               ) : (
                 <div className="text-center py-8">
                   <Clock size={32} className="md:w-12 md:h-12 text-green-300 mx-auto mb-4" />

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { User, Phone, MessageSquare, CheckCircle } from 'lucide-react';
 import Navigation from './Navigation';
+import { supabase } from "@/integrations/supabase/client";
 
 interface Service {
   id: string;
@@ -25,6 +26,7 @@ const FormPage = ({ service, date, time, onBack }: FormPageProps) => {
     phone: '',
     observations: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -42,8 +44,35 @@ const FormPage = ({ service, date, time, onBack }: FormPageProps) => {
     });
   };
 
-  const handleWhatsAppConfirm = () => {
-    const message = `Olá, Ana Carolina! 
+  const handleWhatsAppConfirm = async () => {
+    if (isSubmitting) return;
+    
+    setIsSubmitting(true);
+
+    try {
+      // Salvar no banco de dados
+      const { error } = await supabase
+        .from('appointments')
+        .insert([{
+          service_name: service.name,
+          service_price: service.price,
+          service_duration: service.duration,
+          client_name: formData.name,
+          client_phone: formData.phone,
+          observations: formData.observations || null,
+          appointment_date: date,
+          appointment_time: time
+        }]);
+
+      if (error) {
+        console.error('Erro ao salvar agendamento:', error);
+        alert('Erro ao salvar agendamento. Tente novamente.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Mensagem do WhatsApp
+      const message = `Olá, Ana Carolina! 
 
 Gostaria de confirmar meu agendamento:
 
@@ -55,8 +84,18 @@ ${formData.observations ? `📝 Observação: ${formData.observations}` : ''}
 
 Aguardo confirmação. Obrigado!`;
 
-    const whatsappUrl = `https://wa.me/5521975278306?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+      const whatsappUrl = `https://wa.me/5521975278306?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+      
+      // Mostrar sucesso
+      alert('Agendamento salvo com sucesso! Você será redirecionado para o WhatsApp.');
+      
+    } catch (error) {
+      console.error('Erro inesperado:', error);
+      alert('Erro inesperado. Tente novamente.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const isFormValid = formData.name.trim() && formData.phone.trim();
@@ -174,14 +213,14 @@ Aguardo confirmação. Obrigado!`;
             <div className="text-center">
               <button
                 onClick={handleWhatsAppConfirm}
-                disabled={!isFormValid}
+                disabled={!isFormValid || isSubmitting}
                 className={`w-full px-6 md:px-8 py-3 md:py-4 rounded-xl text-base md:text-lg font-bold transition-all duration-300 transform ${
-                  isFormValid
+                  isFormValid && !isSubmitting
                     ? 'bg-gradient-to-r from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700 hover:scale-105 shadow-lg'
                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
               >
-                📱 Confirmar via WhatsApp
+                {isSubmitting ? '📱 Salvando...' : '📱 Confirmar via WhatsApp'}
               </button>
               
               <p className="mt-4 text-xs md:text-sm text-green-600">
