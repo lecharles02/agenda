@@ -1,4 +1,45 @@
-# Welcome to your Lovable project
+# Studio Lash - Profissional de Lash Design
+
+Sistema de agendamento para serviços de extensão de cílios e design de sobrancelhas.
+
+## Otimizações Implementadas
+
+### Desempenho
+
+- **Carregamento Lazy**: Implementação de carregamento sob demanda para componentes de página.
+- **Code Splitting**: Divisão do código em chunks menores para carregamento mais eficiente.
+- **Compressão de Arquivos**: Compressão automática dos arquivos de build com Gzip e Brotli.
+- **Minificação Avançada**: Configuração do Terser para remoção de console.logs e otimização de código.
+- **Browserslist**: Configuração específica para garantir compatibilidade com navegadores alvo.
+- **Progressive Web App (PWA)**: Configuração para funcionamento offline e instalação como aplicativo nativo.
+
+### Segurança
+
+- **Variáveis de Ambiente**: Implementação de variáveis de ambiente para armazenar chaves sensíveis.
+- **Configuração Supabase**: Melhoria na configuração do cliente Supabase com opções de segurança.
+
+### Qualidade de Código
+
+- **ESLint**: Configuração avançada para análise estática de código.
+- **Prettier**: Formatação consistente de código em todo o projeto.
+- **TypeScript**: Configuração aprimorada com verificações de tipo mais rigorosas.
+- **Lighthouse CI**: Análise automatizada de desempenho, acessibilidade, SEO e boas práticas.
+
+### Experiência do Usuário
+
+- **Indicador de Carregamento**: Adição de indicadores visuais durante o carregamento da aplicação.
+- **Otimização de Contextos**: Uso de useMemo e useCallback para evitar renderizações desnecessárias.
+- **Melhorias de SEO**: Atualização de metadados e tags para melhor indexação.
+- **Progressive Web App (PWA)**: Experiência de aplicativo nativo com funcionamento offline.
+
+## Variáveis de Ambiente
+
+Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+
+```
+VITE_SUPABASE_URL=sua-url-do-supabase
+VITE_SUPABASE_ANON_KEY=sua-chave-anon-do-supabase
+```
 
 ## Project info
 
@@ -34,6 +75,20 @@ npm i
 
 # Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
+
+## Scripts Disponíveis
+
+- `npm run dev` - Inicia o servidor de desenvolvimento
+- `npm run build` - Cria uma build de produção
+- `npm run build:dev` - Cria uma build de desenvolvimento
+- `npm run build:prod` - Cria uma build otimizada para produção
+- `npm run preview` - Visualiza a build localmente
+- `npm run analyze` - Analisa o tamanho do bundle
+- `npm run lint` - Executa o ESLint para verificar problemas no código
+- `npm run lint:fix` - Corrige automaticamente problemas detectados pelo ESLint
+- `npm run format` - Formata o código usando o Prettier
+- `npm run type-check` - Verifica erros de tipagem TypeScript
+- `npm run lighthouse` - Executa o Lighthouse CI para análise de desempenho
 ```
 
 **Edit a file directly in GitHub**

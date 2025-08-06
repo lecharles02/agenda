@@ -1,0 +1,23 @@
+# Cache para arquivos de áudio e mídia
+/sounds/*
+  Cache-Control: public, max-age=31536000, immutable
+  
+# Cache para imagens
+/imagens/*
+  Cache-Control: public, max-age=31536000, immutable
+  
+# Cache para assets do build
+/assets/media/*
+  Cache-Control: public, max-age=31536000, immutable
+  
+# Cache para outros assets
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+  
+# Cache para service worker
+/sw.js
+  Cache-Control: public, max-age=86400
+  
+# Cache para manifest
+/manifest.json
+  Cache-Control: public, max-age=86400

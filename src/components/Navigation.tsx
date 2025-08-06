@@ -1,72 +1,66 @@
 
 import React from 'react';
-import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
+import AudioControl from './AudioControl';
 
 interface NavigationProps {
   currentStep: number;
   onBack: () => void;
-  showAudioControl?: boolean;
-  isAudioPlaying?: boolean;
-  onToggleAudio?: () => void;
 }
 
-const Navigation = ({ 
-  currentStep, 
-  onBack, 
-  showAudioControl = false, 
-  isAudioPlaying = false, 
-  onToggleAudio 
+const Navigation = ({
+  currentStep,
+  onBack
 }: NavigationProps) => {
   return (
-    <nav className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-b border-green-100 z-50">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {currentStep > 1 && (
+    <nav className="fixed top-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-b border-border z-50">
+      <div className="container mx-auto px-2 sm:px-4 py-3 flex items-center justify-between min-h-[60px]">
+        <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
+          {currentStep >= 1 && (
             <button
               onClick={onBack}
-              className="flex items-center gap-2 text-green-700 hover:text-green-800 transition-colors"
+              className="flex items-center gap-1 sm:gap-2 text-foreground hover:text-primary transition-colors flex-shrink-0"
             >
-              <ArrowLeft size={20} />
-              <span className="hidden sm:inline">Voltar</span>
+              <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
+              <span className="hidden sm:inline text-sm">
+                {currentStep === 1 ? 'Início' : 'Voltar'}
+              </span>
             </button>
           )}
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-sm">M</span>
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <div className="w-8 h-8 bg-gradient-to-br from-rose-500 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
-            <div>
-              <h2 className="font-semibold text-green-800">Massoterapia Premium</h2>
-              <p className="text-xs text-green-600">com Ana Carolina</p>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-semibold text-foreground text-sm sm:text-base truncate">Mariana Lima</h2>
+              <p className="text-xs text-muted-foreground truncate">Lash Design</p>
             </div>
           </div>
         </div>
-        
-        <div className="flex items-center gap-4">
-          {showAudioControl && onToggleAudio && (
-            <button
-              onClick={onToggleAudio}
-              className="p-2 rounded-full bg-green-50 hover:bg-green-100 transition-colors"
-              title={isAudioPlaying ? "Pausar sons" : "Tocar sons"}
-            >
-              {isAudioPlaying ? (
-                <VolumeX size={18} className="text-green-700" />
-              ) : (
-                <Volume2 size={18} className="text-green-700" />
-              )}
-            </button>
-          )}
-          
-          <div className="flex gap-2">
+
+        <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+
+          {/* Audio Control - Always visible */}
+          <AudioControl size="sm" />
+
+          <div className="flex gap-1 sm:gap-2 flex-shrink-0">
             {[1, 2, 3, 4].map((step) => (
               <div
                 key={step}
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  step <= currentStep 
-                    ? 'bg-green-500' 
-                    : 'bg-green-200'
-                }`}
+                className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-colors ${step <= currentStep
+                  ? 'bg-primary'
+                  : 'bg-muted'
+                  }`}
               />
             ))}
+          </div>
+
+          <div className="sm:hidden">
+            <ThemeToggle />
           </div>
         </div>
       </div>

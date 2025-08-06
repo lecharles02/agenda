@@ -2,10 +2,66 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = "https://qsdamdvuxiklefywhkqa.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzZGFtZHZ1eGlrbGVmeXdoa3FhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA3MzU1NTUsImV4cCI6MjA2NjMxMTU1NX0.SKnf2SWjqIz6134B0ekN28NqVFVsSoRUW9LZ6_-Vn4A";
+// Usando variáveis de ambiente
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error('Missing Supabase environment variables. Please check your .env file.');
+}
+
+// Opções para melhorar o desempenho e a segurança
+const supabaseOptions = {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  },
+  global: {
+    headers: { 'x-application-name': 'gentle-hands-agenda' },
+  },
+  // Adiciona tratamento de erro e timeout
+  db: {
+    schema: 'public',
+  },
+  realtime: {
+    timeout: 30000, // 30 segundos de timeout para operações em tempo real
+  },
+};
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+// Função para criar o cliente com tratamento de erro
+const createSupabaseClient = () => {
+  try {
+    return createClient<Database>(
+      SUPABASE_URL, 
+      SUPABASE_PUBLISHABLE_KEY,
+      supabaseOptions
+    );
+  } catch (error) {
+    console.error('Erro ao inicializar o cliente Supabase:', error);
+    // Retorna um cliente com métodos mock para evitar erros de runtime
+    return createFallbackClient();
+  }
+};
+
+// Cliente de fallback para evitar erros de runtime
+const createFallbackClient = () => {
+  const mockResponse = { data: null, error: { message: 'Falha na conexão com o banco de dados' } };
+  const mockMethod = () => Promise.resolve(mockResponse);
+  
+  return {
+    from: () => ({
+      select: mockMethod,
+      insert: mockMethod,
+      update: mockMethod,
+      delete: mockMethod,
+      eq: mockMethod,
+    }),
+  } as any;
+};
+
+// Cliente Supabase com tipagem e opções otimizadas
+export const supabase = createSupabaseClient();
